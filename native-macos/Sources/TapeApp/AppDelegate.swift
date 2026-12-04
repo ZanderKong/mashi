@@ -162,6 +162,57 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
     }
 
     private func startBackendAndWaitUntilReady() {
+        let fm = FileManager.default
+        let proc = Process()
+        var env = ProcessInfo.processInfo.environment
+        let extraPath = "/opt/homebrew/bin:/usr/local/bin"
+        env["PATH"] = extraPath + ":" + (env["PATH"] ?? "/usr/bin:/bin:/usr/sbin:/sbin")
+        env["TAPE_PARENT_PID"] = String(ProcessInfo.processInfo.processIdentifier)
+
+        // Priority 1: Self-contained bundled Python + backend + web/dist inside Mashi.app/Contents/Resources/
+        if let resURL = Bundle.main.resourceURL {
+            let bundledPython = resURL.appendingPathComponent("python/bin/python3.11")
+            let bundledBackend = resURL.appendingPathComponent("backend")
+            let bundledMain = bundledBackend.appendingPathComponent("app/main.py")
+            let bundledWebDist = resURL.appendingPathComponent("web/dist")
+            let bundledSitePackages = resURL.appendingPathComponent("site-packages")
+
+            if fm.isExecutableFile(atPath: bundledPython.path) && fm.fileExists(atPath: bundledMain.path) {
+                let appSupport = fm.urls(for: .applicationSupportDirectory, in: .userDomainMask).first!
+                    .appendingPathComponent("Mashi", isDirectory: true)
+                let dataDir = appSupport.appendingPathComponent("data", isDirectory: true)
+                try? fm.createDirectory(at: dataDir, withIntermediateDirectories: true)
+
+                proc.executableURL = bundledPython
+                proc.arguments = [
+                    "-m", "uvicorn", "app.main:app",
+                    "--host", "127.0.0.1",
+                    "--port", "18920",
+                    "--timeout-graceful-shutdown", "1",
+                ]
+                proc.currentDirectoryURL = bundledBackend
+                env["PYTHONNOUSERSITE"] = "1"
+                env["PYTHONHOME"] = resURL.appendingPathComponent("python").path
+                env["PYTHONPATH"] = "\(bundledBackend.path):\(bundledSitePackages.path)"
+                env["MASHI_WEB_DIST_DIR"] = bundledWebDist.path
+                env["MASHI_USER_CONFIG_DIR"] = appSupport.path
+                env["TAPE_DATA_DIR"] = dataDir.path
+                proc.environment = env
+                proc.standardOutput = FileHandle.nullDevice
+                proc.standardError = FileHandle.nullDevice
+                do {
+                    try proc.run()
+                    managedBackendProcess = proc
+                } catch {
+                    showFallbackError("启动内置本地引擎失败：\(error.localizedDescription)")
+                    return
+                }
+                pollBackendReady(attemptsLeft: 80)
+                return
+            }
+        }
+
+        // Priority 2: Local developer checkout (backend/.venv/bin/uvicorn)
         guard let root = findProjectRoot() else {
             showFallbackError("未找到 Mashi 本地后端目录（backend/.venv/bin/uvicorn），请从项目目录运行 ./start-dev.sh。")
             return
@@ -169,14 +220,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
         let backendDir = root.appendingPathComponent("backend")
         let uvicornPath = backendDir.appendingPathComponent(".venv/bin/uvicorn")
 
-        let proc = Process()
         proc.executableURL = uvicornPath
         proc.arguments = ["app.main:app", "--host", "127.0.0.1", "--port", "18920", "--timeout-graceful-shutdown", "1"]
         proc.currentDirectoryURL = backendDir
-        var env = ProcessInfo.processInfo.environment
-        let extraPath = "/opt/homebrew/bin:/usr/local/bin"
-        env["PATH"] = extraPath + ":" + (env["PATH"] ?? "/usr/bin:/bin:/usr/sbin:/sbin")
-        env["TAPE_PARENT_PID"] = String(ProcessInfo.processInfo.processIdentifier)
         proc.environment = env
         proc.standardOutput = FileHandle.nullDevice
         proc.standardError = FileHandle.nullDevice
@@ -188,7 +234,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
             return
         }
 
-        pollBackendReady(attemptsLeft: 48)
+        pollBackendReady(attemptsLeft: 60)
     }
 
     private func pollBackendReady(attemptsLeft: Int) {

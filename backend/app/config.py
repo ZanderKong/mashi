@@ -2,8 +2,13 @@ import os
 from pathlib import Path
 from dotenv import load_dotenv
 
-# 优先加载项目根目录 .env，其次加载 backend/.env
+# 优先加载用户配置目录（独立打包 .app 时位于 ~/Library/Application Support/Mashi/.env），其次加载项目根目录 .env
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
+USER_CONFIG_DIR = Path(
+    os.getenv("MASHI_USER_CONFIG_DIR", str(Path.home() / "Library" / "Application Support" / "Mashi"))
+)
+if (USER_CONFIG_DIR / ".env").is_file():
+    load_dotenv(USER_CONFIG_DIR / ".env", override=False)
 load_dotenv(PROJECT_ROOT / ".env", override=False)
 load_dotenv(PROJECT_ROOT / "backend" / ".env", override=False)
 

@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <a href="./README.en.md">English</a> · <a href="./LICENSE">MIT License</a>
+  <a href="./README.en.md">English</a> · <a href="./docs/CONTROL_API.md">原子控制 API</a> · <a href="./LICENSE">MIT License</a>
 </p>
 
 ---
@@ -25,39 +25,33 @@
 
 ## Mashi 怎么使用
 
-### 1. 下载与安装（macOS 14.2+）
+### 1. 下载与安装（macOS 14.2+，Apple Silicon）
 
-> 说明：目前 Mashi 尚未提供免环境依赖的一键独立 `.dmg` 安装包（因为语音与 AI 引擎依赖本地 Python / MLX 运行环境），当前推荐按以下步骤从源码快速启动并打包本机 `Mashi.app`（独立 `.dmg` 安装包将在后续版本提供）。
+**方式一：下载独立 `.dmg` 安装包（推荐，免装 Python / Node）**
 
-**环境准备**：macOS 14.2+（推荐 Apple Silicon）、Node.js 20+（`pnpm`）、Python 3.11+、Xcode Command Line Tools。
+1. 前往 [GitHub Releases](https://github.com/ZanderKong/mashi/releases) 下载 `Mashi-0.1.0-arm64.dmg`；
+2. 双击打开镜像，将 `Mashi.app` 拖入「应用程序（Applications）」；
+3. 双击即可直接打开（安装包已内置运行环境，**不包含任何模型权重或个人密钥**，打开后在「设置 → 模型与策略」填入你自己的云端 Key 或本机模型路径即可使用）。
+
+> 首次打开若 macOS 提示“无法验证开发者”（开源项目未购买 Apple 付费公证证书），可右键点击 `Mashi.app` 选择「打开」，或在终端执行一次 `xattr -cr /Applications/Mashi.app` 即可正常启动。
+
+**方式二：从源码运行 / 自行打包**
+
+环境准备：macOS 14.2+、Node.js 20+（`pnpm`）、Python 3.11+、Xcode Command Line Tools。
 
 ```bash
-# 1. 克隆仓库并创建本地环境变量文件
 git clone https://github.com/ZanderKong/mashi.git
 cd mashi
 cp .env.example .env
 
-# 2. 安装 Python 后端依赖
-cd backend
-python3 -m venv .venv
-.venv/bin/pip install -e .
-cd ..
+cd backend && python3 -m venv .venv && .venv/bin/pip install -e . && cd ..
+cd web && pnpm install && pnpm build && cd ..
 
-# 3. 安装前端依赖并构建
-cd web
-pnpm install
-pnpm build
-cd ..
-
-# 4. 启动 Mashi（自动拉起本地服务与 macOS 桌面应用）
+# 启动开发环境
 ./start-dev.sh
-```
 
-如需在本机打包正式版 `Mashi.app` 或 `.dmg` 镜像，可运行：
-
-```bash
+# 或打包独立 Mashi.app 与 .dmg（产物在 native-macos/dist/）
 bash scripts/package-macos.sh release --dmg
-# 产物位于 native-macos/dist/Mashi.app 与 native-macos/dist/Mashi-0.1.0.dmg
 ```
 
 ---

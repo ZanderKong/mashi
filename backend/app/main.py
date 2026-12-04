@@ -31,6 +31,7 @@ from app.archive import (
 from app.asr.cloud import CloudSpeech
 from app.asr.qwen_nemotron import QwenNemotronStreamingEngine
 from app.config import settings
+from app.control_hub import control_capabilities, control_hub, require_local_control_auth
 from app.docs.parser import MAX_UPLOAD_BYTES, extract_text_from_upload
 from app.llm.provider import ChatClient, LightweightLLMProvider, new_chat_client
 from app.model_settings import ModelEdit, ModelSettings
@@ -626,8 +627,119 @@ async def ws_audio_ingest(websocket: WebSocket, meeting_id: str):
             )
 
 
-# 挂载已构建好的前端静态产物（让直接双击 Tape.app 时可直接从 127.0.0.1:18920 打开，无需另开 Vite）
-_WEB_DIST_DIR = Path(__file__).resolve().parents[2] / "web" / "dist"
+# ==================== Localhost-Only Atomic Control API ====================
+
+
+@app.websocket("/ws/control")
+async def control_ws(ws: WebSocket):
+    client_host = ws.client.host if ws.client else ""
+    if client_host not in {"127.0.0.1", "::1", "localhost", "testclient"}:
+        await ws.close(code=1008)
+        return
+    await control_hub.connect(ws)
+    try:
+        while True:
+            msg = await ws.receive_json()
+            if isinstance(msg, dict) and msg.get("type") == "control.response":
+                control_hub.resolve(msg)
+    except WebSocketDisconnect:
+        pass
+    finally:
+        control_hub.disconnect(ws)
+
+
+@app.get("/api/control/capabilities")
+async def api_control_capabilities(request: Request):
+    require_local_control_auth(request)
+    return control_capabilities()
+
+
+@app.get("/api/control/state")
+async def api_control_state(request: Request):
+    require_local_control_auth(request)
+    return await control_hub.request("get_state")
+
+
+@app.get("/api/control/transcript")
+async def api_control_transcript(
+    request: Request,
+    limit: int | None = None,
+    since_ms: int | None = None,
+    search: str | None = None,
+):
+    require_local_control_auth(request)
+    return await control_hub.request(
+        "get_transcript",
+        {"limit": limit, "since_ms": since_ms, "search": search},
+    )
+
+
+@app.get("/api/control/board")
+async def api_control_board(request: Request):
+    require_local_control_auth(request)
+    return await control_hub.request("get_board")
+
+
+@app.post("/api/control/board/node")
+async def api_control_create_node(request: Request):
+    require_local_control_auth(request)
+    body = await request.json()
+    return await control_hub.request("create_node", body if isinstance(body, dict) else {})
+
+
+@app.patch("/api/control/board/node/{node_id:path}")
+async def api_control_update_node(node_id: str, request: Request):
+    require_local_control_auth(request)
+    body = await request.json()
+    payload = dict(body) if isinstance(body, dict) else {}
+    payload["nodeId"] = node_id
+    return await control_hub.request("update_node", payload)
+
+
+@app.delete("/api/control/board/node/{node_id:path}")
+async def api_control_delete_node(node_id: str, request: Request):
+    require_local_control_auth(request)
+    return await control_hub.request("delete_node", {"nodeId": node_id})
+
+
+@app.post("/api/control/board/edge")
+async def api_control_create_edge(request: Request):
+    require_local_control_auth(request)
+    body = await request.json()
+    return await control_hub.request("create_edge", body if isinstance(body, dict) else {})
+
+
+@app.delete("/api/control/board/edge/{edge_id:path}")
+async def api_control_delete_edge(edge_id: str, request: Request):
+    require_local_control_auth(request)
+    return await control_hub.request("delete_edge", {"edgeId": edge_id})
+
+
+@app.post("/api/control/board/focus")
+async def api_control_focus(request: Request):
+    require_local_control_auth(request)
+    body = await request.json()
+    return await control_hub.request("focus", body if isinstance(body, dict) else {})
+
+
+@app.post("/api/control/session/action")
+async def api_control_session_action(request: Request):
+    require_local_control_auth(request)
+    body = await request.json()
+    return await control_hub.request("session_action", body if isinstance(body, dict) else {})
+
+
+@app.post("/api/control/export")
+async def api_control_export(request: Request):
+    require_local_control_auth(request)
+    body = await request.json()
+    return await control_hub.request("export", body if isinstance(body, dict) else {})
+
+
+# 挂载已构建好的前端静态产物（优先读取打包传入的 MASHI_WEB_DIST_DIR，支持独立 Mashi.app 双击即开）
+_WEB_DIST_DIR = Path(
+    os.getenv("MASHI_WEB_DIST_DIR") or str(Path(__file__).resolve().parents[2] / "web" / "dist")
+)
 _WEB_INDEX = _WEB_DIST_DIR / "index.html"
 if _WEB_INDEX.is_file():
     @app.api_route("/", methods=["GET", "HEAD"], include_in_schema=False)

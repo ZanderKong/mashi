@@ -13,6 +13,7 @@ import { MeetingStartPage } from './components/MeetingStartPage';
 import { ExportSummaryModal } from './components/ExportSummaryModal';
 import { useShallow } from 'zustand/react/shallow';
 import { useMeetingStore } from './store/useMeetingStore';
+import { startControlBridge } from './services/controlBridge';
 import { connectBackendSession } from './services/backendClient';
 import { initWindowSync } from './services/windowSync';
 import { nativeBridge } from './services/nativeBridge';
@@ -343,6 +344,11 @@ export const App: React.FC = () => {
     const t = window.setTimeout(() => clearToast(), 3400);
     return () => window.clearTimeout(t);
   }, [toastMessage, clearToast]);
+
+  useEffect(() => {
+    if (isStandalonePrompt) return;
+    return startControlBridge();
+  }, [isStandalonePrompt]);
 
   useEffect(() => {
     const onMove = (e: MouseEvent) => {

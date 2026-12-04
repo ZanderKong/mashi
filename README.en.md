@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <a href="./README.md">中文文档</a> · <a href="./LICENSE">MIT License</a>
+  <a href="./README.md">中文文档</a> · <a href="./docs/CONTROL_API.md">Control API</a> · <a href="./LICENSE">MIT License</a>
 </p>
 
 ---
@@ -25,32 +25,30 @@
 
 ## How to Use Mashi
 
-### 1. Download & Setup (macOS 14.2+)
+### 1. Download & Install (macOS 14.2+, Apple Silicon)
 
-> Note: A zero-dependency standalone `.dmg` installer (bundling the Python/MLX runtime) is not published yet. Currently, clone and run Mashi locally on macOS (or build `Mashi.app` / `.dmg` for your machine).
+**Option A: Standalone `.dmg` Installer (Recommended — No Python / Node Needed)**
 
-**Requirements**: macOS 14.2+ (Apple Silicon recommended), Node.js 20+ (`pnpm`), Python 3.11+, Xcode Command Line Tools.
+1. Download `Mashi-0.1.0-arm64.dmg` from [GitHub Releases](https://github.com/ZanderKong/mashi/releases);
+2. Drag `Mashi.app` into `/Applications` and launch it directly (runtime is bundled with zero model weights or API keys — configure your own cloud key or local model path in **Settings → Models & Strategy**).
+
+> On first launch, if macOS Gatekeeper warns about an unnotarized developer, right-click `Mashi.app` → **Open**, or run `xattr -cr /Applications/Mashi.app`.
+
+**Option B: Run or Package from Source**
 
 ```bash
 git clone https://github.com/ZanderKong/mashi.git
 cd mashi
 cp .env.example .env
 
-# Install Python backend
 cd backend && python3 -m venv .venv && .venv/bin/pip install -e . && cd ..
-
-# Install and build Web UI
 cd web && pnpm install && pnpm build && cd ..
 
-# Launch Mashi
+# Launch dev stack
 ./start-dev.sh
-```
 
-To package `Mashi.app` and a local `.dmg` image:
-
-```bash
+# Or build standalone Mashi.app & .dmg under native-macos/dist/
 bash scripts/package-macos.sh release --dmg
-# Output: native-macos/dist/Mashi.app & native-macos/dist/Mashi-0.1.0.dmg
 ```
 
 ### 2. Start Page Setup
