@@ -163,7 +163,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
 
     private func startBackendAndWaitUntilReady() {
         guard let root = findProjectRoot() else {
-            showFallbackError("未找到 Tape 本地后端目录（backend/.venv/bin/uvicorn），请从项目目录运行 ./start-dev.sh。")
+            showFallbackError("未找到 Mashi 本地后端目录（backend/.venv/bin/uvicorn），请从项目目录运行 ./start-dev.sh。")
             return
         }
         let backendDir = root.appendingPathComponent("backend")

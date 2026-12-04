@@ -7,6 +7,14 @@ APP_BUNDLE="$DIST_DIR/Mashi.app"
 ICON_SRC="$ROOT_DIR/web/public/mashi-icon.png"
 INFO_PLIST_SRC="$ROOT_DIR/native-macos/Resources/Info.plist"
 BUILD_CONFIG="${1:-release}"
+MAKE_DMG=0
+for arg in "$@"; do
+  if [ "$arg" = "--dmg" ]; then
+    MAKE_DMG=1
+  fi
+done
+APP_VERSION="0.1.0"
+DMG_PATH="$DIST_DIR/Mashi-${APP_VERSION}.dmg"
 
 echo "[Mashi] 1/4 Building web frontend (web/dist)..."
 (cd "$ROOT_DIR/web" && pnpm build)
@@ -44,5 +52,17 @@ codesign --force --deep --sign "$SIGN_IDENTITY" "$APP_BUNDLE"
 codesign --verify --strict "$APP_BUNDLE"
 
 echo ""
-echo "[Mashi] Packaged successfully:"
+echo "[Mashi] Packaged app successfully:"
 echo "  $APP_BUNDLE"
+
+if [ "$MAKE_DMG" -eq 1 ]; then
+  echo "[Mashi] 5/5 Creating macOS DMG image ($DMG_PATH)..."
+  DMG_STAGE="$(mktemp -d)"
+  cp -R "$APP_BUNDLE" "$DMG_STAGE/Mashi.app"
+  ln -s /Applications "$DMG_STAGE/Applications"
+  rm -f "$DMG_PATH"
+  hdiutil create -volname "Mashi" -srcfolder "$DMG_STAGE" -ov -format UDZO "$DMG_PATH" >/dev/null
+  rm -rf "$DMG_STAGE"
+  echo "[Mashi] Packaged DMG successfully:"
+  echo "  $DMG_PATH"
+fi

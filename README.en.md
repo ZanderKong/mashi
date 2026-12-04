@@ -1,92 +1,96 @@
 <p align="center">
-  <img src="web/public/mashi-icon.svg" alt="Mashi Logo" width="84" height="84" />
+  <img src="web/public/mashi-icon.svg" alt="Mashi" width="76" height="76" />
 </p>
 
 <h1 align="center">Mashi</h1>
 
 <p align="center">
-  <strong>Real-Time Meeting Assistant — Automatic Transcription &amp; Live Whiteboard</strong><br/>
-  Privacy-first dual-track meeting transcription, incremental React Flow mind-mapping, and speaking copilot for macOS
+  A macOS meeting assistant for real-time transcription, live mind-map whiteboarding, and on-demand speaking prompts.
 </p>
 
 <p align="center">
-  <a href="./README.md">中文文档</a> ·
-  <a href="./docs/ARCHITECTURE.md">Architecture</a> ·
-  <a href="./shared/protocol.md">Protocol</a> ·
-  <a href="./CONTRIBUTING.md">Contributing</a> ·
-  <a href="./LICENSE">MIT License</a>
+  <a href="./README.md">中文文档</a> · <a href="./LICENSE">MIT License</a>
 </p>
 
 ---
 
-## Highlights
+## What Mashi Does
 
-- **Dual-Track macOS Audio Capture & Echo Deduplication**: Captures system/app audio (via macOS 14.2+ Core Audio Process Tap) and local microphone independently, with cross-track loudspeaker-to-mic echo deduplication when both tracks are active.
-- **3 Flexible Transcription Modes**: Switch seamlessly between **Local + Cloud**, **Local Only** (Apple Silicon MLX `Qwen3-ASR 0.6B + Nemotron Diarization`), and **Cloud Only** (OpenAI-compatible / DashScope streaming ASR).
-- **Live Incremental Whiteboard (`@xyflow/react`)**: Deterministic vertical multi-tree layout with zero node overlap. AI consumes full transcript context on a dual trigger (segment count OR elapsed time) and applies incremental Board Ops (`add / update / move / merge / remove`) while respecting manual user edits.
-- **Native Canvas Ergonomics**: Borderless double-click editing, pointer-accurate drag-to-reparent / reorder / detach-to-standalone, dashed A→B association arrows, customizable stickers (icon, color, name, icon/text visibility), hover-revealed `<MiniMap />`, and click-to-locate source transcript segments.
-- **Quick Prompter & Reference-Grounded Q&A**: Hover `更多工具` (Tools) to expand meeting controls or click `快速提词` (`⌥Space`) for an anti-screen-share speaking prompter. Highlight any transcript text to ask questions grounded in uploaded reference documents (Markdown / PDF / DOCX).
-- **Privacy by Default**: Raw audio is never saved to disk unless opted in; API keys and meeting archives stay strictly local; optional window hiding during screen sharing.
+- **Real-Time Transcription & Translation**: Dual-track macOS system audio + microphone capture with speaker diarization, live bilingual transcripts, and instant review.
+- **Live Mind-Map Whiteboard**: Automatically structures discussions into multi-tree mind maps in real time so you stay focused on the conversation instead of taking notes.
+- **On-Demand Speaking Prompts**: Surfaces the most relevant talking points and reference-document excerpts whenever you need to speak.
+- **Local & Cloud Models**: Combines fast Apple Silicon local inference with cloud verification for both low latency and high accuracy.
 
 ---
 
-## Quick Start
+## How to Use Mashi
 
-### Prerequisites
+### 1. Download & Setup (macOS 14.2+)
 
-- **macOS 14.2+** (Apple Silicon recommended for local MLX models)
-- **Node.js 20+** & `pnpm`
-- **Python 3.11+**
-- **Swift 5.10+ / Xcode Command Line Tools** (for building the native macOS shell)
+> Note: A zero-dependency standalone `.dmg` installer (bundling the Python/MLX runtime) is not published yet. Currently, clone and run Mashi locally on macOS (or build `Mashi.app` / `.dmg` for your machine).
 
-### 1. Clone & Configure
+**Requirements**: macOS 14.2+ (Apple Silicon recommended), Node.js 20+ (`pnpm`), Python 3.11+, Xcode Command Line Tools.
 
 ```bash
 git clone https://github.com/ZanderKong/mashi.git
 cd mashi
 cp .env.example .env
-```
 
-Edit `.env` to add your API key (or configure any OpenAI-compatible provider inside **Settings → Models & Strategy**). Never commit `.env`.
+# Install Python backend
+cd backend && python3 -m venv .venv && .venv/bin/pip install -e . && cd ..
 
-### 2. Install Dependencies
+# Install and build Web UI
+cd web && pnpm install && pnpm build && cd ..
 
-```bash
-# Python backend
-cd backend
-python3 -m venv .venv
-.venv/bin/pip install -e .
-cd ..
-
-# Web frontend
-cd web
-pnpm install
-pnpm build
-cd ..
-```
-
-### 3. Run
-
-```bash
-# Full macOS dev stack (Python backend + Vite + Mashi.app)
+# Launch Mashi
 ./start-dev.sh
 ```
 
-Or run the local backend and open `http://127.0.0.1:18920` directly in a browser:
+To package `Mashi.app` and a local `.dmg` image:
 
 ```bash
-cd backend && .venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 18920
+bash scripts/package-macos.sh release --dmg
+# Output: native-macos/dist/Mashi.app & native-macos/dist/Mashi-0.1.0.dmg
 ```
 
-### 4. Package `Mashi.app`
+### 2. Start Page Setup
 
-```bash
-bash scripts/package-macos.sh
-# Output: native-macos/dist/Mashi.app
-```
+1. **Audio Sources & Permissions (Left)**: Enable **System Audio** (capture all apps or a specific meeting app) and/or **Microphone**, grant macOS permissions, and check the live pickup meters. When both tracks are active, loudspeaker-to-mic echo deduplication runs automatically.
+2. **Meeting Preferences (Right)**: Choose your transcription mode and translation language, optionally attach Markdown / PDF / DOCX reference materials, or reopen recent meetings / `.zip` archives.
+3. Click **Start Meeting** to enter the workspace.
+
+### 3. Supported Models
+
+Configure and test connections inside **Settings → Models & Strategy**:
+
+- **Speech Recognition (ASR)**
+  - **Local**: `Qwen3-ASR 0.6B (MLX)` + `Nemotron` speaker diarization (offline)
+  - **Cloud**: `Volcengine Doubao 2.0`, `Alibaba Qwen ASR`, `Google Gemini ASR`
+  - **Strategies**: `Local Only`, `Local + Cloud Check` (fast local captions + periodic cloud refinement), or `Cloud Only`.
+- **Large Language Models (LLM)**
+  - **Cloud**: `DeepSeek`, `Tencent Hunyuan`, or any `OpenAI-compatible` endpoint
+  - **Local**: Any local OpenAI-compatible server (`Ollama`, `MLX-LM Server`, etc.)
+
+### 4. Using Transcript, Whiteboard & Prompter
+
+- **Left Pane (Transcript)**: Live bilingual captions, speaker rename/merge, and text-selection actions for reference-grounded Q&A, comments, and batched AI corrections.
+- **Right Pane (Whiteboard)**:
+  - AI incrementally organizes topics into side-by-side vertical trees while locking manually edited nodes.
+  - **Double-click** any card for borderless inline editing; **drag** onto a card center to nest, onto top/bottom edges to reorder, onto empty space to detach as an independent node, or between root topics horizontally to reorder trees; drag from the right handle to draw dashed directional links.
+  - **Right-click** for 4-column sticker icons, child/sibling creation, comments, or detaching; hover the bottom-left zoom pill to reveal the minimap; click any node to jump to its source transcript lines.
+  - Customize tree spacing, speaker labels, and custom stickers under **Settings → Appearance → Whiteboard**.
+- **Bottom Bar (Tools & Quick Prompter)**: Hover **Tools (`更多工具`)** to expand meeting controls while the button morphs into **Quick Prompter (`快速提词`)**; click or press `⌥Space` to open the screen-share-hidden prompter panel.
 
 ---
 
-## License
+## License & Acknowledgments
 
 Released under the [MIT License](./LICENSE).
+
+Built with these open-source projects and model ecosystems:
+
+- [React Flow (`@xyflow/react`)](https://reactflow.dev/)
+- [React](https://react.dev/) / [Vite](https://vite.dev/) / [Zustand](https://zustand-demo.pmnd.rs/) / [Lucide](https://lucide.dev/)
+- [FastAPI](https://fastapi.tiangolo.com/) / [Uvicorn](https://www.uvicorn.org/)
+- [Apple MLX](https://github.com/ml-explore/mlx) & [mlx-audio](https://github.com/Blaizzy/mlx-audio)
+- [Qwen3-ASR](https://github.com/QwenLM/Qwen3-ASR) & [NVIDIA Nemotron](https://developer.nvidia.com/nemo)
