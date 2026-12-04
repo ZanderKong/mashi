@@ -1,0 +1,20 @@
+[project]
+name = "tape-meeting-copilot-backend"
+version = "0.1.0"
+description = "Local realtime meeting ASR, streaming diarization, and lightweight LLM backend for Tape Meeting Copilot"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.115.0",
+    "uvicorn[standard]>=0.32.0",
+    "websockets>=13.1",
+    "openai>=1.55.0",
+    "httpx>=0.27,<1",
+    "python-dotenv>=1.0.1",
+    "python-multipart>=0.0.17",
+    "pypdf>=5.1.0",
+    "python-docx>=1.1.2",
+    "numpy>=1.26.4",
+    "scipy>=1.13.0",
+    "mlx>=0.32.0",
+    "mlx-audio>=0.6.8",
+]

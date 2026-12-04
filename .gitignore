@@ -1,0 +1,57 @@
+# OS & Editor
+.DS_Store
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Environment & Secrets (NEVER commit real keys)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets/
+
+# Node / Web
+node_modules/
+web/dist/
+web/.vite/
+*.tsbuildinfo
+
+# Python / Backend
+.venv/
+backend/.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+
+# Swift / macOS build & packaged binaries
+native-macos/.build/
+native-macos/.swiftpm/
+native-macos/dist/
+*.xcodeproj/xcuserdata/
+DerivedData/
+build/
+*.iconset/
+*.dmg
+
+# Local models, test runs & private user meeting data
+/data/
+/backend/data/
+/models/
+/samples/
+/test-runs/
+backend/tests/fixtures/
+logs/
+*.wav
+*.pcm
+*.flac
+*.mp3
+*.m4a
+*.mov
+*.mp4
+*.zip
+*.sqlite
+*.db

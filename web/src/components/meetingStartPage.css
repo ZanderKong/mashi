@@ -1,0 +1,562 @@
+/* Calm Minimalist Pre-Meeting Launchpad — soft tonal surfaces, whisper-light hairlines, zero shadows */
+.tape-start {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: clamp(46px, 6.5vh, 72px) 32px 44px;
+  color: var(--ink-primary);
+  background: var(--bg-card);
+}
+
+.tape-start-shell {
+  max-width: 920px;
+  margin-inline: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.tape-start-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.tape-start-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+}
+
+.tape-start-logo {
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  border: 1px solid var(--border-hairline);
+  display: block;
+  flex: none;
+}
+
+.tape-start-brand-text {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.tape-start h1 {
+  margin: 0;
+  font-size: 22px;
+  line-height: 1.15;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+
+.tape-start-tagline {
+  font-size: 13px;
+  font-weight: 450;
+  color: var(--ink-muted);
+  letter-spacing: 0.01em;
+}
+
+/* Two-column Launchpad: compact audio tiles on left + quiet flat settings list on right */
+.tape-start-columns {
+  display: grid;
+  grid-template-columns: 304px minmax(0, 1fr);
+  gap: 48px;
+  align-items: start;
+}
+
+.tape-start-left-col {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.tape-start-right-col {
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
+  min-width: 0;
+}
+
+/* Audio input tile: soft tonal fill, minimal border presence, ZERO shadow */
+.tape-audio-card {
+  position: relative;
+  min-height: 152px;
+  padding: 20px 22px;
+  border-radius: 10px;
+  border: 1px solid var(--border-hairline);
+  background: var(--bg-paper);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto 1fr auto;
+  align-content: space-between;
+  gap: 10px 12px;
+  cursor: pointer;
+  user-select: none;
+  box-shadow: none;
+  transition: background-color 140ms ease, border-color 140ms ease, opacity 140ms ease;
+}
+
+.tape-audio-card:hover {
+  border-color: var(--border-strong);
+}
+
+.tape-audio-card[data-enabled='false'] {
+  background: var(--bg-subtle);
+  border-color: transparent;
+  opacity: 0.62;
+  color: var(--ink-muted);
+}
+
+.tape-audio-card[data-enabled='false'] .tape-audio-card-title {
+  color: var(--ink-muted);
+}
+
+.tape-audio-card-tl {
+  grid-column: 1;
+  grid-row: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  min-width: 0;
+}
+
+.tape-audio-card-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink-primary);
+  line-height: 1.25;
+}
+
+.tape-audio-card-tr {
+  grid-column: 2;
+  grid-row: 1;
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.tape-audio-card-bl {
+  grid-column: 1;
+  grid-row: 3;
+  display: flex;
+  align-items: flex-end;
+  min-width: 0;
+}
+
+/* Clean compact bottom-left pickup equalizer bars */
+.tape-pickup-bars {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 18px;
+}
+
+.tape-pickup-bars span {
+  display: block;
+  width: 3px;
+  min-height: 3px;
+  border-radius: 99px;
+  background: var(--ink-faint);
+  transition: height 85ms ease-out, background-color 150ms ease;
+}
+
+.tape-pickup-bars[data-active='true'] span {
+  background: var(--accent-brick);
+}
+
+.tape-pickup-bars[data-enabled='false'] span {
+  background: var(--border-strong);
+  opacity: 0.45;
+}
+
+.tape-audio-card-br {
+  grid-column: 2;
+  grid-row: 3;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  max-width: 215px;
+  min-width: 0;
+  position: relative;
+  z-index: 4;
+}
+
+/* Borderless ghost corner action */
+.tape-card-corner-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 8px;
+  margin: -4px -8px -4px 0;
+  border-radius: 6px;
+  border: 0;
+  background: transparent;
+  color: var(--ink-muted);
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.tape-card-corner-btn:enabled:hover {
+  background: var(--bg-hover);
+  color: var(--ink-primary);
+}
+
+.tape-card-corner-btn:disabled {
+  opacity: 0.38;
+  cursor: default;
+}
+
+.tape-card-device-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 100%;
+  padding: 2px 4px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--ink-secondary);
+  font-size: 12.5px;
+  text-align: right;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.tape-card-device-trigger:hover {
+  background: var(--bg-hover);
+  color: var(--ink-primary);
+}
+
+.tape-app-icons-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  flex: none;
+}
+
+.tape-app-mini-icon {
+  width: 18px;
+  height: 18px;
+  border-radius: 4px;
+  object-fit: contain;
+  display: block;
+  flex: none;
+}
+
+.tape-app-mini-fallback {
+  width: 18px;
+  height: 18px;
+  border-radius: 4px;
+  display: inline-grid;
+  place-items: center;
+  font-size: 10px;
+  font-weight: 700;
+  color: #ffffff;
+  flex: none;
+}
+
+.tape-card-device-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tape-card-device-emphasis {
+  color: var(--ink-primary);
+  font-weight: 550;
+  flex: none;
+}
+
+/* Soft hairline multi-select popover — zero heavy outline, zero shadow */
+.tape-card-picker {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 8px);
+  z-index: 60;
+  width: 244px;
+  max-height: 268px;
+  overflow-y: auto;
+  padding: 8px 12px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-hairline);
+  border-radius: 8px;
+  box-shadow: none;
+  display: flex;
+  flex-direction: column;
+  cursor: default;
+}
+
+.tape-card-picker-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--border-hairline);
+  font-size: 13px;
+  color: var(--ink-primary);
+  text-align: left;
+  background: transparent;
+}
+
+.tape-card-picker-item:last-child {
+  border-bottom: 0;
+}
+
+.tape-card-picker-item:hover {
+  color: var(--accent-brick);
+}
+
+.tape-card-picker-item input[type='checkbox'] {
+  accent-color: var(--accent-brick);
+  flex: none;
+}
+
+.tape-audio-card-note {
+  font-size: 12.5px;
+  color: var(--accent-sage);
+  padding: 0 2px;
+}
+
+/* Flat right-column editorial sections — ZERO cards, ZERO shadows, whisper-light dividers */
+.tape-start-section {
+  display: flex;
+  flex-direction: column;
+}
+
+.tape-start-section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 24px;
+  margin-bottom: 4px;
+}
+
+.tape-start h2 {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.tape-start-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 46px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border-hairline);
+  font-size: 14px;
+  color: var(--ink-primary);
+  background: transparent;
+  width: 100%;
+  text-align: left;
+}
+
+.tape-start-row-btn {
+  cursor: pointer;
+  transition: color 110ms ease;
+}
+
+.tape-start-row-btn:hover {
+  color: var(--accent-brick);
+}
+
+.tape-start-row-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--ink-muted);
+  font-variant-numeric: tabular-nums;
+  flex: none;
+}
+
+/* Soft tonal segmented control (replaces rigid wireframe boxes on Start Page) */
+.tape-start-pills {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 7px;
+  background: var(--bg-subtle);
+  border: 0;
+  flex: none;
+}
+
+.tape-start-pills button {
+  padding: 4px 11px;
+  min-height: 26px;
+  border-radius: 5px;
+  border: 0;
+  background: transparent;
+  color: var(--ink-secondary);
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+
+.tape-start-pills button:hover {
+  color: var(--ink-primary);
+}
+
+.tape-start-pills button[aria-checked='true'] {
+  background: var(--bg-card);
+  color: var(--ink-primary);
+  font-weight: 600;
+}
+
+/* Borderless clean select on Start Page */
+.tape-start .tape-select {
+  appearance: none;
+  -webkit-appearance: none;
+  background-color: transparent;
+  border: 0;
+  border-radius: 5px;
+  padding: 4px 22px 4px 6px;
+  min-block-size: 30px;
+  font-size: 14px;
+  color: var(--ink-primary);
+  box-shadow: none;
+  background-position: right 4px center;
+  text-align: right;
+  text-align-last: right;
+}
+
+.tape-start .tape-select:hover {
+  background-color: var(--bg-subtle);
+}
+
+.tape-start .tape-select:focus {
+  background-color: var(--bg-subtle);
+  box-shadow: none;
+}
+
+.tape-start-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 0;
+  color: var(--ink-secondary);
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  background: transparent;
+  border: 0;
+}
+
+.tape-start-link:enabled:hover {
+  color: var(--ink-primary);
+}
+
+.tape-start-link:disabled {
+  opacity: 0.42;
+  cursor: default;
+}
+
+/* Soft tonal check button (no harsh outline) */
+.tape-start-ghost-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 6px;
+  border: 0;
+  background: var(--bg-subtle);
+  color: var(--ink-primary);
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.tape-start-ghost-btn:enabled:hover {
+  background: var(--bg-hover);
+}
+
+.tape-start-ghost-btn:disabled {
+  opacity: 0.42;
+  cursor: default;
+}
+
+.tape-start-model-status {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 0 4px 12px;
+  margin-top: 4px;
+  border-left: 1.5px solid var(--border-strong);
+  font-size: 12.5px;
+  color: var(--ink-secondary);
+  overflow-wrap: anywhere;
+}
+
+.tape-start-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 6px;
+}
+
+.tape-start-footer-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.tape-start-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-block-size: 40px;
+  padding: 0 22px;
+  border-radius: 7px;
+  border: 0;
+  background: var(--ink-primary);
+  color: var(--ink-on-inverse);
+  font-size: 14px;
+  font-weight: 600;
+  box-shadow: none;
+}
+
+.tape-start-primary:enabled:hover {
+  opacity: 0.88;
+}
+
+.tape-start-primary:disabled {
+  opacity: 0.42;
+  cursor: default;
+}
+
+.tape-start-error {
+  margin: 0;
+  color: var(--text-danger);
+  font-size: 13px;
+}
+
+@media (max-width: 780px) {
+  .tape-start {
+    padding: 28px 18px 36px;
+  }
+  .tape-start-columns {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+}

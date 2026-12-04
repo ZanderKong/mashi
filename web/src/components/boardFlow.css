@@ -1,0 +1,579 @@
+@import '@xyflow/react/dist/style.css';
+
+/* Tape React Flow Whiteboard Surface */
+.tape-rf-root {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  background: var(--bg-paper);
+  overflow: hidden;
+  user-select: none;
+}
+
+.tape-rf-root .react-flow__pane {
+  cursor: grab;
+}
+
+.tape-rf-root .react-flow__pane.dragging {
+  cursor: grabbing;
+}
+
+.tape-rf-root .react-flow__attribution {
+  display: none;
+}
+
+.tape-rf-root .react-flow__node {
+  cursor: pointer;
+}
+
+.tape-rf-root .react-flow__node.dragging {
+  cursor: grabbing;
+  z-index: 60 !important;
+  opacity: 0.9;
+}
+
+/* Custom Tape Node Card */
+.tape-rf-node {
+  position: relative;
+  min-width: 152px;
+  max-width: 260px;
+  padding: 9px 14px;
+  background: var(--bg-card);
+  border-style: solid;
+  border-color: var(--border-hairline);
+  color: var(--ink-primary);
+  box-shadow: none;
+  transition: border-color 120ms ease, background-color 120ms ease, opacity 160ms ease, box-shadow 120ms ease;
+}
+
+.tape-rf-node:hover {
+  border-color: var(--border-strong);
+}
+
+.tape-rf-node[data-root='true'] {
+  min-width: 136px;
+  padding: 10px 16px;
+  font-weight: 650;
+  border-color: var(--border-strong);
+  background: var(--bg-card);
+}
+
+.tape-rf-node[data-region='true'] {
+  border-color: var(--accent-brick-border);
+  background: var(--bg-card);
+}
+
+.tape-rf-node[data-comment='true'] {
+  border-style: dashed;
+  background: var(--bg-subtle);
+  color: var(--ink-secondary);
+}
+
+.tape-rf-node[data-selected='true'] {
+  border-color: var(--accent-brick);
+  box-shadow: 0 0 0 2px var(--accent-brick-soft);
+}
+
+.tape-rf-node[data-drop-target='true'] {
+  border-color: var(--accent-brick);
+  background: var(--accent-brick-soft);
+  box-shadow: 0 0 0 3px var(--accent-brick-soft);
+}
+
+/* Flow-space insertion line shown when dragging a node between siblings */
+.tape-rf-insert-line {
+  position: absolute;
+  height: 3px;
+  border-radius: 99px;
+  background: var(--accent-brick);
+  pointer-events: none;
+  z-index: 80;
+}
+
+.tape-rf-insert-line::before {
+  content: '';
+  position: absolute;
+  left: -4px;
+  top: -3px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--accent-brick);
+}
+
+.tape-rf-insert-line[data-vertical='true'] {
+  width: 3px;
+}
+
+.tape-rf-insert-line[data-vertical='true']::before {
+  left: -3px;
+  top: -4px;
+}
+
+/* Top-center drag intent hint pill */
+.tape-rf-drag-hint {
+  position: absolute;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 75;
+  padding: 6px 12px;
+  border-radius: 99px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-hairline);
+  box-shadow: var(--shadow-float);
+  color: var(--ink-secondary);
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.tape-rf-drag-hint[data-active='true'] {
+  border-color: var(--accent-brick);
+  color: var(--accent-brick);
+}
+
+.tape-rf-node[data-dimmed='true'] {
+  opacity: 0.24;
+}
+
+.tape-rf-text {
+  line-height: 1.48;
+  word-break: break-word;
+  white-space: pre-wrap;
+  font-weight: inherit;
+}
+
+.tape-rf-editor {
+  display: block;
+  width: 100%;
+  min-width: 128px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  outline: none !important;
+  box-shadow: none !important;
+  resize: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  line-height: 1.48;
+  overflow: hidden;
+}
+
+.tape-rf-editor:focus,
+.tape-rf-editor:focus-visible {
+  outline: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+.tape-rf-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 4px;
+  color: var(--ink-faint);
+  font-weight: 450;
+  line-height: 1.25;
+}
+
+/* Corner-centered opaque sticker badge (exact alignment on top-right corner) */
+.tape-rf-sticker {
+  position: absolute;
+  top: 0;
+  right: 0;
+  transform: translate(42%, -46%);
+  z-index: 6;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 6px;
+  border-radius: 99px;
+  color: #ffffff;
+  font-size: 10.5px;
+  font-weight: 650;
+  line-height: 1.2;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* Trunk collapse button aligned to trunk x=18 */
+.tape-rf-collapse-btn {
+  position: absolute;
+  left: 18px;
+  bottom: -10px;
+  transform: translateX(-50%);
+  z-index: 5;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: 99px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-card);
+  color: var(--ink-muted);
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tape-rf-collapse-btn:hover {
+  border-color: var(--ink-primary);
+  color: var(--ink-primary);
+}
+
+/* Tree handles (invisible structural anchors) */
+.tape-rf-handle-hidden {
+  opacity: 0 !important;
+  pointer-events: none !important;
+  width: 4px !important;
+  height: 4px !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  border: 0 !important;
+}
+
+/* Right-center association handle: subtle hover dot for native drag-to-connect */
+.tape-rf-handle-assoc {
+  width: 10px !important;
+  height: 10px !important;
+  right: -5px !important;
+  border: 1.5px solid var(--accent-brick) !important;
+  background: var(--bg-card) !important;
+  border-radius: 99px !important;
+  opacity: 0;
+  transition: opacity 130ms ease, transform 130ms ease;
+  cursor: crosshair !important;
+}
+
+.tape-rf-node:hover .tape-rf-handle-assoc,
+.tape-rf-node[data-selected='true'] .tape-rf-handle-assoc,
+.react-flow__handle.connectingfrom,
+.react-flow__handle.connectingto {
+  opacity: 1 !important;
+}
+
+.tape-rf-handle-assoc:hover {
+  transform: translateY(-50%) scale(1.25);
+  background: var(--accent-brick) !important;
+}
+
+.tape-rf-sticker[data-icon-only='true'] {
+  padding: 4px;
+  transform: translate(38%, -42%);
+}
+
+/* Custom edge inline label */
+.tape-rf-edge-label {
+  position: absolute;
+  pointer-events: all;
+  z-index: 12;
+}
+
+.tape-rf-edge-pill {
+  padding: 2px 8px;
+  border-radius: 99px;
+  border: 1px solid var(--border-hairline);
+  background: var(--bg-card);
+  color: var(--ink-secondary);
+  font-size: 11.5px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.tape-rf-edge-pill[data-empty='true'] {
+  color: var(--ink-faint);
+}
+
+.tape-rf-edge-pill:hover {
+  border-color: var(--accent-brick);
+  color: var(--ink-primary);
+}
+
+.tape-rf-edge-input {
+  width: 128px;
+  padding: 2px 6px;
+  border-radius: 6px;
+  border: 0;
+  background: var(--bg-card);
+  color: var(--ink-primary);
+  font-size: 12px;
+  outline: none;
+  box-shadow: var(--shadow-float);
+}
+
+/* Bottom HUD bar (preserving Tape's exact minimalist control pills) */
+.tape-rf-hud {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 14px;
+  z-index: 25;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.tape-rf-hud > * {
+  pointer-events: auto;
+}
+
+.tape-rf-hud-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  height: 34px;
+  padding: 0 6px;
+  border-radius: 8px;
+  border: 1px solid var(--border-hairline);
+  background: var(--bg-glass);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  color: var(--ink-secondary);
+  font-size: 12.5px;
+}
+
+.tape-rf-hud-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-width: 26px;
+  height: 26px;
+  padding: 0 6px;
+  border-radius: 6px;
+  color: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.tape-rf-hud-btn:hover {
+  background: var(--bg-subtle);
+  color: var(--ink-primary);
+}
+
+.tape-rf-hud-btn[data-active='true'] {
+  background: var(--bg-subtle);
+  color: var(--ink-primary);
+  font-weight: 600;
+}
+
+.tape-rf-hud-zoom {
+  min-width: 40px;
+  text-align: center;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-secondary);
+}
+
+/* Quick Jump popover */
+.tape-rf-popover {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 0;
+  min-width: 224px;
+  max-width: 300px;
+  max-height: 320px;
+  overflow-y: auto;
+  padding: 8px;
+  border-radius: 8px;
+  border: 1px solid var(--border-hairline);
+  background: var(--bg-card);
+  box-shadow: var(--shadow-float);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  z-index: 40;
+}
+
+.tape-rf-popover-title {
+  padding: 4px 8px 6px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+
+.tape-rf-popover-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  padding: 7px 8px;
+  border-radius: 6px;
+  color: var(--ink-primary);
+  font-size: 13px;
+  text-align: left;
+}
+
+.tape-rf-popover-item:hover {
+  background: var(--bg-subtle);
+}
+
+.tape-rf-popover-item > span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tape-rf-popover-count {
+  font-size: 12px;
+  color: var(--ink-muted);
+  font-variant-numeric: tabular-nums;
+  flex: none;
+}
+
+.tape-rf-popover-sep {
+  height: 1px;
+  background: var(--border-hairline);
+  margin: 5px 4px;
+}
+
+/* Context menu & Quick Action modal */
+.tape-rf-menu {
+  position: fixed;
+  z-index: 90;
+  width: 168px;
+  min-width: 168px;
+  padding: 6px;
+  border-radius: 8px;
+  border: 1px solid var(--border-hairline);
+  background: var(--bg-card);
+  box-shadow: var(--shadow-float);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.tape-rf-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 7px 10px;
+  border-radius: 6px;
+  font-size: 13px;
+  color: var(--ink-primary);
+  text-align: left;
+}
+
+.tape-rf-menu-item:hover {
+  background: var(--bg-subtle);
+}
+
+.tape-rf-menu-item[data-danger='true'] {
+  color: var(--text-danger);
+}
+
+.tape-rf-menu-stickers {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  align-items: center;
+  gap: 4px;
+  padding: 3px 2px;
+}
+
+.tape-rf-menu-sticker-btn {
+  width: 100%;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border-radius: 6px;
+  color: var(--ink-secondary);
+  transition: background-color 110ms ease, transform 110ms ease;
+}
+
+.tape-rf-menu-sticker-btn:hover {
+  background: var(--bg-subtle);
+  transform: scale(1.06);
+}
+
+.tape-rf-menu-sticker-btn[data-active='true'] {
+  background: var(--bg-subtle);
+  box-shadow: inset 0 0 0 1.5px currentColor;
+}
+
+/* Hover-revealed compact MiniMap popover anchored above bottom-left zoom pill */
+.tape-rf-minimap-wrap {
+  position: absolute;
+  left: 16px;
+  bottom: 56px;
+  z-index: 30;
+  width: 196px;
+  height: 120px;
+  border-radius: 10px;
+  border: 1px solid var(--border-hairline);
+  background: var(--bg-card);
+  box-shadow: var(--shadow-float);
+  overflow: hidden;
+  transition: opacity 140ms ease, transform 140ms ease;
+}
+
+.tape-rf-minimap-wrap .react-flow__minimap {
+  position: static !important;
+  margin: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  background: var(--bg-paper) !important;
+}
+
+.tape-rf-quick-modal {
+  position: fixed;
+  z-index: 95;
+  width: 280px;
+  padding: 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border-hairline);
+  background: var(--bg-card);
+  box-shadow: var(--shadow-float);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.tape-rf-quick-modal textarea {
+  width: 100%;
+  min-height: 68px;
+  padding: 4px 0;
+  border-radius: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink-primary);
+  font: inherit;
+  font-size: 13px;
+  resize: vertical;
+  outline: none;
+  box-shadow: none;
+}
+
+.tape-rf-quick-modal textarea:focus,
+.tape-rf-quick-modal textarea:focus-visible {
+  border: 0;
+  background: transparent;
+  outline: none;
+  box-shadow: none;
+}
+
+.tape-rf-empty {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: var(--ink-faint);
+  font-size: 13.5px;
+  pointer-events: none;
+}
