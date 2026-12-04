@@ -19,7 +19,7 @@
 - **Real-Time Transcription & Translation**: Dual-track macOS system audio + microphone capture with speaker diarization, live bilingual transcripts, and instant review.
 - **Live Mind-Map Whiteboard**: Automatically structures discussions into multi-tree mind maps in real time so you stay focused on the conversation instead of taking notes.
 - **On-Demand Speaking Prompts**: Surfaces the most relevant talking points and reference-document excerpts whenever you need to speak.
-- **Local & Cloud Models**: Combines fast Apple Silicon local inference with cloud verification for both low latency and high accuracy.
+- **Local & Cloud Models**: Supports both local and cloud models for fast live output alongside high accuracy.
 
 ---
 
@@ -87,10 +87,7 @@ Configure and test connections inside **Settings → Models & Strategy**:
 
 Released under the [MIT License](./LICENSE).
 
-Built with these open-source projects and model ecosystems:
+Thanks to the following open-source projects:
 
 - [React Flow (`@xyflow/react`)](https://reactflow.dev/)
-- [React](https://react.dev/) / [Vite](https://vite.dev/) / [Zustand](https://zustand-demo.pmnd.rs/) / [Lucide](https://lucide.dev/)
-- [FastAPI](https://fastapi.tiangolo.com/) / [Uvicorn](https://www.uvicorn.org/)
-- [Apple MLX](https://github.com/ml-explore/mlx) & [mlx-audio](https://github.com/Blaizzy/mlx-audio)
-- [Qwen3-ASR](https://github.com/QwenLM/Qwen3-ASR) & [NVIDIA Nemotron](https://developer.nvidia.com/nemo)
+- [Lucide](https://lucide.dev/) & [Phosphor Icons](https://phosphoricons.com/)

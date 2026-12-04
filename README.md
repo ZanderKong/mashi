@@ -19,7 +19,7 @@
 - **实时转录与翻译**：支持 macOS 系统内录与麦克风双轨实时转录、自动区分发言人并支持实时中英翻译，随时沉淀可回溯的会议文稿，方便会中回顾与会后复盘。
 - **实时绘制脑图白板**：会议进行中自动将讨论整理为多层级脑图白板，无需分心记笔记，随时提供清晰的结构化可视辅助。
 - **随时提词辅助发言**：结合当前会议上下文与导入的参考资料，随时将最需要的要点与回答思路呈现在提词浮窗中，帮助你从容开口。
-- **本地与云端模型协同**：同时支持 Apple Silicon 本地模型与云端模型，既能快速出字，又能通过云端复核保证长会议的高准确率。
+- **本地与云端模型协同**：支持本地模型和云端模型，既能快速出字，又能通过云端复核保证长会议的高准确率。
 
 ---
 
@@ -121,10 +121,7 @@ bash scripts/package-macos.sh release --dmg
 
 本项目基于 [MIT License](./LICENSE) 开源。
 
-Mashi 的构建得益于以下优秀的开源项目与模型生态：
+感谢以下开源项目：
 
-- [React Flow (`@xyflow/react`)](https://reactflow.dev/) — 实时思维白板画布与节点连线引擎
-- [React](https://react.dev/) / [Vite](https://vite.dev/) / [Zustand](https://zustand-demo.pmnd.rs/) / [Lucide](https://lucide.dev/) — 前端界面、状态管理与图标系统
-- [FastAPI](https://fastapi.tiangolo.com/) / [Uvicorn](https://www.uvicorn.org/) — 本地实时语音与 AI 调度服务
-- [Apple MLX](https://github.com/ml-explore/mlx) & [mlx-audio](https://github.com/Blaizzy/mlx-audio) — Apple Silicon 本地语音推理框架
-- [Qwen3-ASR](https://github.com/QwenLM/Qwen3-ASR) & [NVIDIA Nemotron](https://developer.nvidia.com/nemo) — 本地语音识别与说话人分离模型
+- [React Flow (`@xyflow/react`)](https://reactflow.dev/)
+- [Lucide](https://lucide.dev/) & [Phosphor Icons](https://phosphoricons.com/)
