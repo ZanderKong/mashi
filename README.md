@@ -9,8 +9,10 @@
 </p>
 
 <p align="center">
-  <a href="./README.en.md">English</a> · <a href="./docs/CONTROL_API.md">原子控制 API</a> · <a href="./LICENSE">MIT License</a>
+  <a href="./README.en.md">English</a> · <a href="./docs/CONTROL_API.md">控制 API</a> · <a href="./LICENSE">MIT License</a>
 </p>
+
+https://github.com/user-attachments/assets/a0c2d2bb-d5b5-4f60-a51f-e196a285eb08
 
 ---
 
